@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'presentation/screens/create_errand_screen.dart';
 import 'presentation/screens/admin_inbox_screen.dart';
+import 'presentation/screens/price_list_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,6 +35,8 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(height: 20),
         FilledButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateErrandScreen())), child: const Text('New Errand')),
         TextButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminInboxScreen())), child: const Text('Admin Inbox (Kelvin)')),
+        TextButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PriceListScreen())), child: const Text('Kabwe Prices')),
+        TextButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PriceListScreen(isAdmin: true))), child: const Text('Edit Prices (Kelvin)')),
       ])),
       floatingActionButton: FloatingActionButton(
         onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateErrandScreen())),
