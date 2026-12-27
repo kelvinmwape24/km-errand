@@ -1,4 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:geolocator/geolocator.dart';
 import '../../domain/pricing.dart';
 import '../../data/models/errand_model.dart';
 import '../../data/repositories/errand_repository.dart';
@@ -11,24 +14,45 @@ class _State extends State<CreateErrandScreen> {
   RouteType route = RouteType.campusToTown;
   ParcelSize size = ParcelSize.small;
   bool usePhoto = false;
+  String? photoPath;
+  String gpsText = 'GPS not captured yet';
+  double? lat, lng;
   final listCtrl = TextEditingController();
   final pickupCtrl = TextEditingController(text: 'Main Campus, Kabwe');
   final dropoffCtrl = TextEditingController(text: 'Main Campus, Kabwe - Room / Hostel');
-
   double get fee => Pricing.fee(route, size);
   String get routeName => route == RouteType.campusToTown ? 'Main Campus <-> Kabwe Town' : route == RouteType.insideCampus ? 'Inside Campus -> Shops Across' : 'Lusaka -> Main Campus';
 
+  Future<void> pickPhoto() async {
+    final img = await ImagePicker().pickImage(source: ImageSource.camera, imageQuality: 70);
+    if (img != null) setState(() => photoPath = img.path);
+  }
+  Future<void> getGps() async {
+    var perm = await Geolocator.checkPermission();
+    if (perm == LocationPermission.denied) perm = await Geolocator.requestPermission();
+    if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) {
+      setState(() => gpsText = 'GPS permission denied - type hostel / room instead');
+      return;
+    }
+    final pos = await Geolocator.getCurrentPosition();
+    setState(() { lat = pos.latitude; lng = pos.longitude; gpsText = 'GPS: ${lat!.toStringAsFixed(5)}, ${lng!.toStringAsFixed(5)}'; });
+  }
   Future<void> submit() async {
-    if (listCtrl.text.trim().isEmpty && !usePhoto) {
+    if (!usePhoto && listCtrl.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Type your list OR take photo of budget')));
+      return;
+    }
+    if (usePhoto && photoPath == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Take photo of written budget first')));
       return;
     }
     final now = DateTime.now().toIso8601String();
     await ErrandRepository().create(Errand(
-      studentId: 1, title: routeName, description: listCtrl.text.trim(),
+      studentId: 1, title: routeName, description: usePhoto ? 'Photo budget: $photoPath' : listCtrl.text.trim(),
       pickup: pickupCtrl.text, dropoff: dropoffCtrl.text,
       fee: fee < 0 ? 0 : fee, status: 'open', createdAt: now, updatedAt: now,
       route: route.name, size: size.name, budgetType: usePhoto ? 'photo' : 'typed',
+      budgetPhotoPath: photoPath, lat: lat, lng: lng,
     ));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Sent to Kelvin! He will check ShopRite / Kabwe prices and confirm.')));
@@ -48,11 +72,15 @@ class _State extends State<CreateErrandScreen> {
         SegmentedButton<ParcelSize>(segments: const [ButtonSegment(value: ParcelSize.small, label: Text('Small')), ButtonSegment(value: ParcelSize.large, label: Text('Large')), ButtonSegment(value: ParcelSize.extraLarge, label: Text('Extra Large'))], selected: {size}, onSelectionChanged: (s) => setState(() => size = s.first)),
         const SizedBox(height: 12),
         TextField(controller: pickupCtrl, decoration: const InputDecoration(labelText: 'Pickup')),
-        TextField(controller: dropoffCtrl, decoration: const InputDecoration(labelText: 'Deliver to (Hostel / Room / GPS note)')),
+        TextField(controller: dropoffCtrl, decoration: const InputDecoration(labelText: 'Deliver to (Hostel / Room)')),
+        ListTile(leading: const Icon(Icons.location_on), title: Text(gpsText), trailing: TextButton(onPressed: getGps, child: const Text('Get GPS'))),
         const SizedBox(height: 12),
-        SwitchListTile(value: usePhoto, onChanged: (v) => setState(() => usePhoto = v), title: const Text('I will send photo of written budget')),
+        SwitchListTile(value: usePhoto, onChanged: (v) => setState(() => usePhoto = v), title: const Text('Send photo of written budget')),
         if (!usePhoto) TextField(controller: listCtrl, maxLines: 6, decoration: const InputDecoration(labelText: 'Type your shopping list + budget', hintText: 'e.g. Rice 5kg, Cooking oil 2L, Sugar 2kg...')),
-        if (usePhoto) const Card(child: Padding(padding: EdgeInsets.all(16), child: Text('Photo picker comes next step (image_picker). For now type list or send photo on WhatsApp to Kelvin 0772662225.'))),
+        if (usePhoto) Column(children: [
+          if (photoPath != null) Image.file(File(photoPath!), height: 200),
+          FilledButton.tonal(onPressed: pickPhoto, child: Text(photoPath == null ? 'Take Photo of Budget' : 'Retake Photo')),
+        ]),
         const SizedBox(height: 16),
         Card(color: Colors.green.shade50, child: Padding(padding: const EdgeInsets.all(16), child: Text('Delivery fee: ${Pricing.label(fee)}\n$routeName', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)))),
         const SizedBox(height: 12),
