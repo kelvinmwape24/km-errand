@@ -5,6 +5,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../domain/pricing.dart';
 import '../../data/models/errand_model.dart';
 import '../../data/repositories/errand_repository.dart';
+import '../../data/repositories/user_repository.dart';
 
 class CreateErrandScreen extends StatefulWidget {
   const CreateErrandScreen({super.key});
@@ -48,7 +49,7 @@ class _State extends State<CreateErrandScreen> {
     }
     final now = DateTime.now().toIso8601String();
     await ErrandRepository().create(Errand(
-      studentId: 1, title: routeName, description: usePhoto ? 'Photo budget: $photoPath' : listCtrl.text.trim(),
+      studentId: (await UserRepository().currentUserId()) ?? 1, title: routeName, description: usePhoto ? 'Photo budget: $photoPath' : listCtrl.text.trim(),
       pickup: pickupCtrl.text, dropoff: dropoffCtrl.text,
       fee: fee < 0 ? 0 : fee, status: 'open', createdAt: now, updatedAt: now,
       route: route.name, size: size.name, budgetType: usePhoto ? 'photo' : 'typed',
