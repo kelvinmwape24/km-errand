@@ -19,11 +19,9 @@ class _State extends State<RegisterScreen> {
     }
     setState(() => loading = true);
     await UserRepository().register(AppUser(
-      name: name.text.trim(), phone: phone.text.trim(), role: 'student',
+      name: name.text.trim(), phone: phone.text.trim(), role: 'student', hostel: hostel.text.trim(),
       createdAt: DateTime.now().toIso8601String(),
     ));
-    // Save hostel in phone field note? Store hostel as part of name for now: we keep it simple
-    // Actually store hostel via SharedPreferences for delivery default
     setState(() => loading = false);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Welcome ${name.text}! You are registered. Kelvin will see your errands.')));
