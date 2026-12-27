@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'presentation/screens/create_errand_screen.dart';
+import 'presentation/screens/admin_inbox_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,7 +29,12 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('KMErrand')),
-      body: const Center(child: Text('Main Campus Kabwe only\nK15 inside campus | K35/K50 Town | K60/K90 Lusaka', textAlign: TextAlign.center)),
+      body: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        const Text('Main Campus Kabwe only\nK15 inside campus | K35/K50 Town | K60/K90 Lusaka', textAlign: TextAlign.center),
+        const SizedBox(height: 20),
+        FilledButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateErrandScreen())), child: const Text('New Errand')),
+        TextButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminInboxScreen())), child: const Text('Admin Inbox (Kelvin)')),
+      ])),
       floatingActionButton: FloatingActionButton(
         onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateErrandScreen())),
         child: const Icon(Icons.add),
