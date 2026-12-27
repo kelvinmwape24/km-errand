@@ -6,6 +6,7 @@ import '../../domain/pricing.dart';
 import '../../data/models/errand_model.dart';
 import '../../data/repositories/errand_repository.dart';
 import '../../data/repositories/user_repository.dart';
+import '../../domain/contact.dart';
 
 class CreateErrandScreen extends StatefulWidget {
   const CreateErrandScreen({super.key});
@@ -56,7 +57,8 @@ class _State extends State<CreateErrandScreen> {
       budgetPhotoPath: photoPath, lat: lat, lng: lng,
     ));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Sent to Kelvin! He will check ShopRite / Kabwe prices and confirm.')));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Sent to Kelvin! Opening WhatsApp...')));
+    await Contact.whatsapp(Contact.errandMessage(route: routeName, size: size.name, list: usePhoto ? 'Photo budget attached in app' : listCtrl.text.trim(), dropoff: dropoffCtrl.text, fee: fee));
     Navigator.pop(context);
   }
 
