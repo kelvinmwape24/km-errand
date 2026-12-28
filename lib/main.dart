@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'presentation/screens/create_errand_screen.dart';
-import 'presentation/screens/admin_inbox_screen.dart';
-import 'presentation/screens/price_list_screen.dart';
+import 'presentation/screens/admin_login_screen.dart';
+
 import 'presentation/screens/register_screen.dart';
 import 'domain/contact.dart';
 
@@ -40,8 +40,8 @@ class HomeScreen extends StatelessWidget {
         card(context, icon: Icons.person_add, title: '1. Register', sub: 'First time only - name + phone + hostel', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterScreen()))),
         card(context, icon: Icons.shopping_basket, title: '2. New Errand', sub: 'Type list OR photo budget - send to Kelvin', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateErrandScreen()))),
         card(context, icon: Icons.price_change, title: 'Kabwe Prices', sub: 'ShopRite & Town - what is available + prices', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PriceListScreen()))),
-        card(context, icon: Icons.admin_panel_settings, title: 'Admin Inbox (Kelvin)', sub: 'See all errands - accept / deliver', color: Colors.orange, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminInboxScreen()))),
-        card(context, icon: Icons.edit, title: 'Edit Prices (Kelvin)', sub: 'Update ShopRite prices', color: Colors.orange, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PriceListScreen(isAdmin: true)))),
+        card(context, icon: Icons.admin_panel_settings, title: 'Admin Inbox (Kelvin)', sub: 'See all errands - accept / deliver', color: Colors.orange, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminLoginScreen(target: 'inbox')))),
+        card(context, icon: Icons.edit, title: 'Edit Prices (Kelvin)', sub: 'Update ShopRite prices', color: Colors.orange, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminLoginScreen(target: 'prices')))),
         const SizedBox(height: 12),
         FilledButton.icon(onPressed: () => Contact.whatsapp('Hi Kelvin, I need help with KMErrand. Main Campus Kabwe.'), icon: const Icon(Icons.chat), label: const Text('WhatsApp Kelvin')),
         TextButton.icon(onPressed: Contact.callKelvin, icon: const Icon(Icons.call), label: const Text('Call Kelvin 0772662225')),
