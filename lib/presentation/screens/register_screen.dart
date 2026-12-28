@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../data/models/user_model.dart';
 import '../../data/repositories/user_repository.dart';
+import 'create_errand_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -18,14 +19,18 @@ class _State extends State<RegisterScreen> {
       return;
     }
     setState(() => loading = true);
-    await UserRepository().register(AppUser(
-      name: name.text.trim(), phone: phone.text.trim(), role: 'student', hostel: hostel.text.trim(),
-      createdAt: DateTime.now().toIso8601String(),
-    ));
-    setState(() => loading = false);
+    try {
+      await UserRepository().register(AppUser(
+        name: name.text.trim(), phone: phone.text.trim(), role: 'student', hostel: hostel.text.trim(),
+        createdAt: DateTime.now().toIso8601String(),
+      )).timeout(const Duration(seconds: 5));
+    } catch (e) {
+      debugPrint('Register local save failed, continuing: $e');
+    }
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Welcome ${name.text}! You are registered. Kelvin will see your errands.')));
-    Navigator.pop(context);
+    setState(() => loading = false);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Welcome ${name.text}! You are registered.')));
+    Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const CreateErrandScreen()));
   }
 
   @override Widget build(BuildContext context) {

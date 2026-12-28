@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../data/models/errand_model.dart';
 import '../../data/repositories/errand_repository.dart';
+import '../../data/supabase_service.dart';
 
 class AdminInboxScreen extends StatefulWidget {
   const AdminInboxScreen({super.key});
@@ -10,7 +11,31 @@ class _State extends State<AdminInboxScreen> {
   final repo = ErrandRepository();
   List<Errand> items = [];
   @override void initState() { super.initState(); _load(); }
-  Future<void> _load() async { items = await repo.all(); setState(() {}); }
+  Future<void> _load() async {
+    try {
+      final cloud = await RemoteService.getErrands();
+      if (cloud.isNotEmpty) {
+        items = cloud.map((m) => Errand(
+          id: 0,
+          studentId: 1,
+          title: (m['title'] ?? 'Errand').toString(),
+          description: (m['description'] ?? '').toString(),
+          pickup: (m['pickup'] ?? '').toString(),
+          dropoff: (m['dropoff'] ?? '').toString(),
+          fee: (m['price'] as num?)?.toDouble() ?? 0,
+          status: (m['status'] ?? 'pending').toString(),
+          createdAt: (m['created_at'] ?? '').toString(),
+          updatedAt: (m['created_at'] ?? '').toString(),
+          route: (m['route'] ?? '').toString(),
+          size: (m['size'] ?? '').toString(),
+          budgetType: (m['budget_type'] ?? 'typed').toString(),
+        )).toList();
+        setState(() {});
+        return;
+      }
+    } catch (e) { debugPrint('Supabase load error: \$e'); }
+    items = await repo.all(); setState(() {});
+  }
   Future<void> _set(Errand e, String s) async { await repo.updateStatus(e.id!, s); _load(); }
 
   @override Widget build(BuildContext context) {
